@@ -1,0 +1,178 @@
+<?php
+// PROGRAM 1: If-Else If-Else dan Foreach
+// Filter menggunakan method GET.
+require_once __DIR__ . '/inc/layout.php';
+
+$daftarIkan = [
+    ["nama" => "Ikan Tuna", "kesegaran" => 1, "stok" => 35],
+    ["nama" => "Ikan Kakap", "kesegaran" => 2, "stok" => 0],
+    ["nama" => "Udang Vaname", "kesegaran" => 3, "stok" => 12],
+    ["nama" => "Ikan Tongkol", "kesegaran" => 1, "stok" => 8],
+    ["nama" => "Cumi-cumi", "kesegaran" => 2, "stok" => 18]
+];
+
+function statusKesegaran($nilai) {
+    if ($nilai == 1) {
+        return "Sangat Segar";
+    } elseif ($nilai == 2) {
+        return "Segar";
+    } else {
+        return "Perlu Segera Dijual";
+    }
+}
+
+// Ambil nilai filter dari URL (method GET).
+$filterKesegaran = isset($_GET["kesegaran"]) ? $_GET["kesegaran"] : "semua";
+$kataKunci = isset($_GET["q"]) ? trim($_GET["q"]) : "";
+
+// Filter data berdasarkan parameter GET.
+$ikanTampil = [];
+foreach ($daftarIkan as $ikan) {
+    $cocokKesegaran = ($filterKesegaran === "semua" || (string) $ikan["kesegaran"] === $filterKesegaran);
+    $cocokNama = ($kataKunci === "" || stripos($ikan["nama"], $kataKunci) !== false);
+
+    if ($cocokKesegaran && $cocokNama) {
+        $ikanTampil[] = $ikan;
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Kesegaran Ikan | LautKita</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <div>
+            <p class="text-xl font-bold tracking-tight text-slate-900">Laut<span class="text-cyan-700">Kita</span></p>
+            <p class="text-xs text-slate-500">Hasil laut langsung dari nelayan</p>
+        </div>
+        <?php renderNav('kesegaran'); ?>
+        <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Program PHP 01</span>
+    </div>
+</header>
+<main class="mx-auto max-w-6xl px-6 py-10">
+    <div class="mb-8">
+        <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-cyan-700">Informasi hasil tangkapan</p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Data kesegaran ikan</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Pantau kondisi kesegaran dan ketersediaan hasil laut dari nelayan Pangandaran.</p>
+    </div>
+
+    <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h2 class="font-semibold text-slate-900">Filter produk</h2>
+                <p class="mt-1 text-sm text-slate-500">Cari nama produk atau pilih tingkat kesegaran.</p>
+            </div>
+            <?php if ($filterKesegaran !== "semua" || $kataKunci !== ""): ?>
+                <a href="program1_kesegaran_ikan.php" class="text-sm font-medium text-slate-500 hover:text-cyan-700 hover:underline">Reset filter</a>
+            <?php endif; ?>
+        </div>
+        <form method="get" action="program1_kesegaran_ikan.php" class="mt-4 grid gap-4 sm:grid-cols-[1fr_220px_auto]">
+            <div>
+                <label for="q" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Cari nama produk</label>
+                <input type="text" id="q" name="q" value="<?= htmlspecialchars($kataKunci) ?>" placeholder="Contoh: Tuna"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500">
+            </div>
+            <div>
+                <label for="kesegaran" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Tingkat kesegaran</label>
+                <select id="kesegaran" name="kesegaran" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500">
+                    <option value="semua" <?= $filterKesegaran === "semua" ? "selected" : "" ?>>Semua</option>
+                    <option value="1" <?= $filterKesegaran === "1" ? "selected" : "" ?>>Sangat Segar</option>
+                    <option value="2" <?= $filterKesegaran === "2" ? "selected" : "" ?>>Segar</option>
+                    <option value="3" <?= $filterKesegaran === "3" ? "selected" : "" ?>>Perlu Segera Dijual</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full rounded-lg bg-cyan-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-cyan-800">Terapkan</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="mb-6 grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">Jenis produk</p>
+            <p class="mt-2 text-2xl font-bold text-slate-900"><?= count($daftarIkan) ?></p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">Total stok</p>
+            <p class="mt-2 text-2xl font-bold text-slate-900"><?= array_sum(array_column($daftarIkan, "stok")) ?> <span class="text-sm font-medium text-slate-500">kg</span></p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">Produk tersedia</p>
+            <p class="mt-2 text-2xl font-bold text-slate-900">
+                <?php
+                $tersedia = 0;
+                foreach ($daftarIkan as $ikan) {
+                    if ($ikan["stok"] > 0) { $tersedia++; }
+                }
+                echo $tersedia;
+                ?> <span class="text-sm font-medium text-slate-500">produk</span>
+            </p>
+        </div>
+    </div>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-5">
+            <div>
+                <h2 class="font-semibold text-slate-900">Daftar hasil tangkapan</h2>
+                <p class="mt-1 text-sm text-slate-500">Data contoh untuk simulasi pengelolaan produk.</p>
+            </div>
+            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"><?= count($ikanTampil) ?> ditampilkan</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[650px] text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-6 py-4 font-semibold">Nama produk</th>
+                        <th class="px-6 py-4 font-semibold">Kesegaran</th>
+                        <th class="px-6 py-4 font-semibold">Stok</th>
+                        <th class="px-6 py-4 font-semibold">Status stok</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <?php if (count($ikanTampil) === 0): ?>
+                    <tr>
+                        <td colspan="4" class="px-6 py-10 text-center text-sm text-slate-500">Tidak ada produk yang cocok dengan filter.</td>
+                    </tr>
+                    <?php endif; ?>
+                    <?php foreach ($ikanTampil as $ikan): ?>
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="px-6 py-4 font-medium text-slate-800"><?= htmlspecialchars($ikan["nama"]) ?></td>
+                        <td class="px-6 py-4">
+                            <?php $kesegaran = statusKesegaran($ikan["kesegaran"]); ?>
+                            <span class="rounded-full px-3 py-1 text-xs font-semibold
+                                <?= $ikan["kesegaran"] == 1 ? "bg-emerald-50 text-emerald-700" : ($ikan["kesegaran"] == 2 ? "bg-cyan-50 text-cyan-700" : "bg-amber-50 text-amber-700") ?>">
+                                <?= $kesegaran ?>
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600"><?= $ikan["stok"] ?> kg</td>
+                        <td class="px-6 py-4">
+                            <?php
+                            if ($ikan["stok"] > 20) {
+                                echo '<span class="font-medium text-emerald-700">Stok banyak</span>';
+                            } elseif ($ikan["stok"] > 0) {
+                                echo '<span class="font-medium text-amber-700">Stok terbatas</span>';
+                            } else {
+                                echo '<span class="font-medium text-rose-700">Stok habis</span>';
+                            }
+                            ?>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="border-t border-slate-100 bg-slate-50 px-6 py-4 text-xs leading-5 text-slate-500">
+            Keterangan: tingkat kesegaran 1 = sangat segar, 2 = segar, dan 3 = perlu segera dijual.
+        </div>
+    </section>
+    <p class="mt-6 text-center text-xs text-slate-400">LautKita · Marketplace hasil laut Pangandaran</p>
+    <p class="mt-2 text-center text-xs"><a href="program2_kalkulator_pendapatan.php" class="font-semibold text-cyan-700 hover:underline">Berikutnya: Kalkulator pendapatan →</a></p>
+</main>
+</body>
+</html>

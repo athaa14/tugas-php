@@ -1,4 +1,10 @@
 <?php
+// PROGRAM 3: Aritmatika, if-elseif-else, foreach, array,
+// function berparameter, return value, parameter default,
+// serta function yang memanggil function lain.
+// Menggunakan GET (pilih pengiriman) dan POST (input jumlah pesanan).
+require_once __DIR__ . '/inc/functions.php';
+require_once __DIR__ . '/inc/layout.php';
 
 $produkIkan = [
     ["nama" => "Ikan Tuna", "harga" => 45000, "stok" => 40],
@@ -47,7 +53,7 @@ if ($pengiriman === "ekspres") {
     $ongkirDipilih = 15000;
 }
 
-$jumlahPesanan = [5, 0, 3, 2]; 
+$jumlahPesanan = [5, 0, 3, 2];
 $pesanSukses = false;
 
 
@@ -57,12 +63,31 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     foreach ($produkIkan as $index => $produk) {
         $nilai = isset($inputJumlah[$index]) ? (int) $inputJumlah[$index] : 0;
         if ($nilai < 0) { $nilai = 0; }
-        if ($nilai > $produk["stok"]) { $nilai = $produk["stok"]; } 
+        if ($nilai > $produk["stok"]) { $nilai = $produk["stok"]; }
         $jumlahPesanan[$index] = $nilai;
     }
     $pesanSukses = true;
 }
 
+// GET: memuat kembali pesanan yang baru disimpan setelah redirect.
+$kodePesanan = "";
+if ($_SERVER["REQUEST_METHOD"] !== "POST" && isset($_GET["pesanan"])) {
+    $pesananTersimpan = cariPesanan(muatPesanan(), (string) $_GET["pesanan"]);
+    if ($pesananTersimpan !== null) {
+        $kodePesanan = (string) $pesananTersimpan["kode"];
+        foreach ($produkIkan as $index => $produk) {
+            $jumlahPesanan[$index] = 0;
+            foreach (($pesananTersimpan["items"] ?? []) as $item) {
+                if ((string) ($item["nama"] ?? "") === $produk["nama"]) {
+                    $jumlahPesanan[$index] = (int) ($item["jumlah"] ?? 0);
+                }
+            }
+        }
+        $pesanSukses = true;
+    }
+}
+
+// Bangun keranjang dari produk yang jumlahnya > 0.
 $keranjang = [];
 foreach ($produkIkan as $index => $produk) {
     $jumlah = $jumlahPesanan[$index];
@@ -76,6 +101,14 @@ foreach ($produkIkan as $index => $produk) {
 }
 
 $hasil = hitungTotalPembelian($keranjang, $ongkirDipilih);
+
+// POST: simpan pesanan ke riwayat, lalu redirect agar tidak dobel saat refresh.
+if ($_SERVER["REQUEST_METHOD"] === "POST" && count($keranjang) > 0) {
+    $kodeBaru = simpanPesanan($keranjang, $hasil, $pengiriman);
+    if ($kodeBaru !== null) {
+        redirect("program3_simulasi_transaksi.php?pengiriman=" . urlencode($pengiriman) . "&pesanan=" . urlencode($kodeBaru));
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -95,11 +128,7 @@ $hasil = hitungTotalPembelian($keranjang, $ongkirDipilih);
                 <p class="text-xl font-bold tracking-tight text-slate-900">Laut<span class="text-cyan-700">Kita</span></p>
                 <p class="text-xs text-slate-500">Hasil laut langsung dari nelayan</p>
             </div>
-            <nav class="order-3 flex w-full flex-wrap gap-1 rounded-full bg-slate-100 p-1 sm:order-none sm:w-auto" aria-label="Navigasi halaman">
-                <a href="program1_kesegaran_ikan.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Kesegaran Ikan</a>
-                <a href="program2_kalkulator_pendapatan.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Pendapatan</a>
-                <a href="program3_simulasi_transaksi.php" aria-current="page" class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-cyan-800 shadow-sm">Simulasi Transaksi</a>
-            </nav>
+            <?php renderNav('simulasi'); ?>
             <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Simulasi transaksi</span>
         </div>
     </header>
@@ -155,7 +184,12 @@ $hasil = hitungTotalPembelian($keranjang, $ongkirDipilih);
                 </form>
             </div>
 
-            <?php if ($pesanSukses): ?>
+            <?php if ($kodePesanan !== ""): ?>
+                <div class="mt-4 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+                    Pesanan <strong><?= e($kodePesanan) ?></strong> berhasil disimpan.
+                    <a href="program5_riwayat_pesanan.php?baru=<?= urlencode($kodePesanan) ?>" class="font-semibold text-emerald-900 underline">Lihat riwayat →</a>
+                </div>
+            <?php elseif ($pesanSukses): ?>
                 <div class="mt-4 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800">Pesanan berhasil dihitung.</div>
             <?php endif; ?>
 
@@ -220,7 +254,11 @@ $hasil = hitungTotalPembelian($keranjang, $ongkirDipilih);
                     Simulasi berhasil dihitung
                 </div>
                 <p class="mt-3 text-center text-xs text-slate-400">LautKita · Marketplace hasil laut Pangandaran</p>
-                <p class="mt-2 text-center text-xs"><a href="program2_kalkulator_pendapatan.php" class="font-semibold text-cyan-700 hover:underline">← Sebelumnya: Kalkulator pendapatan</a></p>
+                <p class="mt-2 text-center text-xs">
+                    <a href="program2_kalkulator_pendapatan.php" class="font-semibold text-cyan-700 hover:underline">← Sebelumnya: Kalkulator pendapatan</a>
+                    <span class="mx-2 text-slate-300">|</span>
+                    <a href="program5_riwayat_pesanan.php" class="font-semibold text-cyan-700 hover:underline">Riwayat pesanan →</a>
+                </p>
             </div>
         </aside>
     </main>

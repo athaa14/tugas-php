@@ -1,12 +1,4 @@
 <?php
-// =====================================================================
-// PROGRAM 4: Manajemen Stok Ikan (CRUD)
-// Materi baru: penyimpanan data JSON, validasi form, session,
-// flash message, keamanan CSRF, pagination, sorting, filter, ekspor CSV.
-// Method: GET untuk menampilkan/mencari data, POST untuk tambah,
-// ubah, dan hapus data.
-// =====================================================================
-
 require_once __DIR__ . '/inc/functions.php';
 require_once __DIR__ . '/inc/layout.php';
 
@@ -16,9 +8,6 @@ $errors = [];
 $formData = formIkanKosong();
 $modeEdit = false;
 
-// ---------------------------------------------------------------------
-// PROSES POST (tambah, ubah, hapus)
-// ---------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aksi = (string) ($_POST['aksi'] ?? '');
 
@@ -68,7 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 } elseif (isset($_GET['edit'])) {
-    // GET: menampilkan form ubah berdasarkan id.
     $produk = cariIkanById(muatIkan(), (int) $_GET['edit']);
     if ($produk !== null) {
         $formData = $produk;
@@ -78,9 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// ---------------------------------------------------------------------
-// DATA UNTUK DITAMPILKAN (GET)
-// ---------------------------------------------------------------------
 $daftarIkan = muatIkan();
 $statistik = statistikIkan($daftarIkan);
 
@@ -99,7 +84,6 @@ $daftarSaring = cariIkan($daftarIkan, $q);
 $daftarSaring = filterKesegaran($daftarSaring, $filter);
 $daftarSaring = urutkanIkan($daftarSaring, $urut, $arah);
 
-// Ekspor CSV memakai data yang sudah difilter & diurutkan.
 if (isset($_GET['aksi']) && $_GET['aksi'] === 'ekspor') {
     $baris = [];
     foreach ($daftarSaring as $ikan) {
@@ -166,7 +150,6 @@ $adaFilter = $q !== '' || $filter !== 'semua';
     </div>
 
     <div class="grid gap-6 lg:grid-cols-[360px_1fr]">
-        <!-- FORM TAMBAH / UBAH -->
         <section id="form-ikan" class="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
             <div class="flex items-start justify-between gap-3">
                 <div>
@@ -234,7 +217,6 @@ $adaFilter = $q !== '' || $filter !== 'semua';
             </div>
         </section>
 
-        <!-- DAFTAR PRODUK -->
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-100 px-6 py-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">

@@ -1,16 +1,4 @@
 <?php
-// =====================================================================
-// inc/functions.php
-// Kumpulan fungsi bantu (helper) untuk seluruh halaman LautKita.
-// Berisi: format tampilan, session & flash message, keamanan CSRF,
-// penyimpanan data JSON, validasi, pencarian, filter, sorting,
-// paginasi, statistik, serta pengelolaan pesanan.
-// =====================================================================
-
-// ---------------------------------------------------------------------
-// 1. KONFIGURASI & UTILITAS DASAR
-// ---------------------------------------------------------------------
-
 function folderData(): string
 {
     return dirname(__DIR__) . '/data';
@@ -30,7 +18,6 @@ function pastikanFolderData(): bool
     return @mkdir($folder, 0775, true) || is_dir($folder);
 }
 
-// Escape output supaya aman dari XSS.
 function e($nilai): string
 {
     return htmlspecialchars((string) $nilai, ENT_QUOTES, 'UTF-8');
@@ -62,13 +49,11 @@ function redirect(string $tujuan): void
         header('Location: ' . $tujuan);
         exit;
     }
-    // Cadangan kalau header sudah terkirim.
     echo '<meta http-equiv="refresh" content="0;url=' . e($tujuan) . '">';
     echo '<script>window.location.href=' . json_encode($tujuan) . ';</script>';
     exit;
 }
 
-// Membuat URL halaman saat ini dengan parameter GET yang diubah.
 function urlDengan(array $perubahan = [], string $file = ''): string
 {
     $params = $_GET;
@@ -88,10 +73,6 @@ function urlDengan(array $perubahan = [], string $file = ''): string
     $query = http_build_query($params);
     return $file . ($query !== '' ? '?' . $query : '');
 }
-
-// ---------------------------------------------------------------------
-// 2. SESSION, FLASH MESSAGE, DAN CSRF
-// ---------------------------------------------------------------------
 
 function mulaiSession(): void
 {
@@ -131,10 +112,6 @@ function csrfValid(?string $token): bool
         && hash_equals($_SESSION['csrf_token'], $token);
 }
 
-// ---------------------------------------------------------------------
-// 3. PENYIMPANAN DATA (JSON)
-// ---------------------------------------------------------------------
-
 function bacaJson(string $nama, array $default = []): array
 {
     $file = pathData($nama);
@@ -163,10 +140,6 @@ function tulisJson(string $nama, array $data): bool
     }
     return @file_put_contents(pathData($nama), $json . PHP_EOL, LOCK_EX) !== false;
 }
-
-// ---------------------------------------------------------------------
-// 4. DATA IKAN & OPERASI CRUD
-// ---------------------------------------------------------------------
 
 function dataIkanAwal(): array
 {
@@ -234,7 +207,6 @@ function normalisasiIkan(array $input, int $id): array
     ];
 }
 
-// Mengembalikan daftar pesan error per field. Kosong berarti valid.
 function validasiIkan(array $input): array
 {
     $errors = [];
@@ -328,10 +300,6 @@ function hapusIkan(int $id): bool
     }
     return simpanIkan($hasil);
 }
-
-// ---------------------------------------------------------------------
-// 5. PENCARIAN, FILTER, SORTING, PAGINASI, STATISTIK
-// ---------------------------------------------------------------------
 
 function cariIkan(array $daftar, string $kataKunci): array
 {
@@ -477,10 +445,6 @@ function statistikIkan(array $daftar): array
     ];
 }
 
-// ---------------------------------------------------------------------
-// 6. PESANAN (RIWAYAT TRANSAKSI)
-// ---------------------------------------------------------------------
-
 function muatPesanan(): array
 {
     $data = bacaJson('pesanan', []);
@@ -540,7 +504,6 @@ function simpanPesanan(array $keranjang, array $hasil, string $pengiriman): ?str
         'items' => $items,
     ];
 
-    // Batasi riwayat supaya file tidak membengkak.
     if (count($daftar) > 100) {
         $daftar = array_slice($daftar, -100);
     }
@@ -637,10 +600,6 @@ function statistikPesanan(array $daftar): array
         'rata' => $jumlahPesanan > 0 ? (int) round($omzet / $jumlahPesanan) : 0,
     ];
 }
-
-// ---------------------------------------------------------------------
-// 7. EKSPOR CSV
-// ---------------------------------------------------------------------
 
 function kirimCsv(string $namaFile, array $header, array $baris): void
 {

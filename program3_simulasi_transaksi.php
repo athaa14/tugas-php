@@ -1,8 +1,4 @@
 <?php
-// PROGRAM 3: Aritmatika, if-elseif-else, foreach, array,
-// function berparameter, return value, parameter default,
-// serta function yang memanggil function lain.
-// Menggunakan GET (pilih pengiriman) dan POST (input jumlah pesanan).
 require_once __DIR__ . '/inc/functions.php';
 require_once __DIR__ . '/inc/layout.php';
 
@@ -69,7 +65,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $pesanSukses = true;
 }
 
-// GET: memuat kembali pesanan yang baru disimpan setelah redirect.
 $kodePesanan = "";
 if ($_SERVER["REQUEST_METHOD"] !== "POST" && isset($_GET["pesanan"])) {
     $pesananTersimpan = cariPesanan(muatPesanan(), (string) $_GET["pesanan"]);
@@ -87,7 +82,6 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST" && isset($_GET["pesanan"])) {
     }
 }
 
-// Bangun keranjang dari produk yang jumlahnya > 0.
 $keranjang = [];
 foreach ($produkIkan as $index => $produk) {
     $jumlah = $jumlahPesanan[$index];
@@ -102,7 +96,6 @@ foreach ($produkIkan as $index => $produk) {
 
 $hasil = hitungTotalPembelian($keranjang, $ongkirDipilih);
 
-// POST: simpan pesanan ke riwayat, lalu redirect agar tidak dobel saat refresh.
 if ($_SERVER["REQUEST_METHOD"] === "POST" && count($keranjang) > 0) {
     $kodeBaru = simpanPesanan($keranjang, $hasil, $pengiriman);
     if ($kodeBaru !== null) {

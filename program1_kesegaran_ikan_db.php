@@ -1,12 +1,14 @@
 <?php
+// Koneksi database
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db   = "db_ikan";
 
-$daftarIkan = [
-    ["nama" => "Ikan Tuna", "kesegaran" => 1, "stok" => 35],
-    ["nama" => "Ikan Kakap", "kesegaran" => 2, "stok" => 0],
-    ["nama" => "Udang Vaname", "kesegaran" => 3, "stok" => 12],
-    ["nama" => "Ikan Tongkol", "kesegaran" => 1, "stok" => 8],
-    ["nama" => "Cumi-cumi", "kesegaran" => 2, "stok" => 18]
-];
+$koneksi = mysqli_connect($host, $user, $pass, $db);
+if (!$koneksi) {
+    die("Koneksi database gagal: " . mysqli_connect_error());
+}
 
 function statusKesegaran($nilai) {
     if ($nilai == 1) {
@@ -21,22 +23,54 @@ function statusKesegaran($nilai) {
 $filterKesegaran = isset($_GET["kesegaran"]) ? $_GET["kesegaran"] : "semua";
 $kataKunci = isset($_GET["q"]) ? trim($_GET["q"]) : "";
 
-$ikanTampil = [];
-foreach ($daftarIkan as $ikan) {
-    $cocokKesegaran = ($filterKesegaran === "semua" || (string) $ikan["kesegaran"] === $filterKesegaran);
-    $cocokNama = ($kataKunci === "" || stripos($ikan["nama"], $kataKunci) !== false);
+// Ambil data dari database (dengan filter)
+$sql = "SELECT id, nama, kesegaran, stok FROM ikan WHERE 1=1";
+$params = [];
+$types = "";
 
-    if ($cocokKesegaran && $cocokNama) {
-        $ikanTampil[] = $ikan;
-    }
+if ($filterKesegaran !== "semua" && in_array($filterKesegaran, ["1", "2", "3"], true)) {
+    $sql .= " AND kesegaran = ?";
+    $params[] = (int) $filterKesegaran;
+    $types .= "i";
+} else {
+    $filterKesegaran = "semua";
 }
+
+if ($kataKunci !== "") {
+    $sql .= " AND nama LIKE ?";
+    $params[] = "%" . $kataKunci . "%";
+    $types .= "s";
+}
+
+$sql .= " ORDER BY id ASC";
+
+$stmt = mysqli_prepare($koneksi, $sql);
+if (!empty($params)) {
+    mysqli_stmt_bind_param($stmt, $types, ...$params);
+}
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
+
+$ikanTampil = [];
+while ($row = mysqli_fetch_assoc($result)) {
+    $row["kesegaran"] = (int) $row["kesegaran"];
+    $row["stok"] = (int) $row["stok"];
+    $ikanTampil[] = $row;
+}
+
+// Data ringkasan (dari seluruh tabel)
+$ringkasan = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah_produk, COALESCE(SUM(stok),0) AS total_stok, SUM(CASE WHEN stok > 0 THEN 1 ELSE 0 END) AS produk_tersedia FROM ikan");
+$ringkasanData = mysqli_fetch_assoc($ringkasan);
+$jumlahProduk = (int) $ringkasanData["jumlah_produk"];
+$totalStok = (int) $ringkasanData["total_stok"];
+$produkTersedia = (int) $ringkasanData["produk_tersedia"];
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Kesegaran Ikan | LautKita</title>
+    <title>Data Kesegaran Ikan (DB) | LautKita</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800">
@@ -47,18 +81,18 @@ foreach ($daftarIkan as $ikan) {
             <p class="text-xs text-slate-500">Hasil laut langsung dari nelayan</p>
         </div>
         <nav class="order-3 flex w-full flex-wrap gap-1 rounded-full bg-slate-100 p-1 sm:order-none sm:w-auto" aria-label="Navigasi halaman">
-            <a href="program1_kesegaran_ikan.php" aria-current="page" class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-cyan-800 shadow-sm">Kesegaran Ikan</a>
+            <a href="program1_kesegaran_ikan_db.php" aria-current="page" class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-cyan-800 shadow-sm">Kesegaran Ikan</a>
             <a href="program2_kalkulator_pendapatan.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Pendapatan</a>
             <a href="program3_simulasi_transaksi.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Simulasi Transaksi</a>
         </nav>
-        <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Program PHP 01</span>
+        <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Program PHP 01 · MySQL</span>
     </div>
 </header>
 <main class="mx-auto max-w-6xl px-6 py-10">
     <div class="mb-8">
         <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-cyan-700">Informasi hasil tangkapan</p>
         <h1 class="text-3xl font-bold tracking-tight text-slate-900">Data kesegaran ikan</h1>
-        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Pantau kondisi kesegaran dan ketersediaan hasil laut dari nelayan Pangandaran.</p>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Data diambil langsung dari database MySQL (<span class="font-medium text-slate-700">db_ikan</span>).</p>
     </div>
 
     <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -68,10 +102,10 @@ foreach ($daftarIkan as $ikan) {
                 <p class="mt-1 text-sm text-slate-500">Cari nama produk atau pilih tingkat kesegaran.</p>
             </div>
             <?php if ($filterKesegaran !== "semua" || $kataKunci !== ""): ?>
-                <a href="program1_kesegaran_ikan.php" class="text-sm font-medium text-slate-500 hover:text-cyan-700 hover:underline">Reset filter</a>
+                <a href="program1_kesegaran_ikan_db.php" class="text-sm font-medium text-slate-500 hover:text-cyan-700 hover:underline">Reset filter</a>
             <?php endif; ?>
         </div>
-        <form method="get" action="program1_kesegaran_ikan.php" class="mt-4 grid gap-4 sm:grid-cols-[1fr_220px_auto]">
+        <form method="get" action="program1_kesegaran_ikan_db.php" class="mt-4 grid gap-4 sm:grid-cols-[1fr_220px_auto]">
             <div>
                 <label for="q" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Cari nama produk</label>
                 <input type="text" id="q" name="q" value="<?= htmlspecialchars($kataKunci) ?>" placeholder="Contoh: Tuna"
@@ -95,23 +129,15 @@ foreach ($daftarIkan as $ikan) {
     <div class="mb-6 grid gap-4 sm:grid-cols-3">
         <div class="rounded-2xl border border-slate-200 bg-white p-5">
             <p class="text-sm text-slate-500">Jenis produk</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900"><?= count($daftarIkan) ?></p>
+            <p class="mt-2 text-2xl font-bold text-slate-900"><?= $jumlahProduk ?></p>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-5">
             <p class="text-sm text-slate-500">Total stok</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900"><?= array_sum(array_column($daftarIkan, "stok")) ?> <span class="text-sm font-medium text-slate-500">kg</span></p>
+            <p class="mt-2 text-2xl font-bold text-slate-900"><?= $totalStok ?> <span class="text-sm font-medium text-slate-500">kg</span></p>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-5">
             <p class="text-sm text-slate-500">Produk tersedia</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900">
-                <?php
-                $tersedia = 0;
-                foreach ($daftarIkan as $ikan) {
-                    if ($ikan["stok"] > 0) { $tersedia++; }
-                }
-                echo $tersedia;
-                ?> <span class="text-sm font-medium text-slate-500">produk</span>
-            </p>
+            <p class="mt-2 text-2xl font-bold text-slate-900"><?= $produkTersedia ?> <span class="text-sm font-medium text-slate-500">produk</span></p>
         </div>
     </div>
 
@@ -119,14 +145,15 @@ foreach ($daftarIkan as $ikan) {
         <div class="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-5">
             <div>
                 <h2 class="font-semibold text-slate-900">Daftar hasil tangkapan</h2>
-                <p class="mt-1 text-sm text-slate-500">Data contoh untuk simulasi pengelolaan produk.</p>
+                <p class="mt-1 text-sm text-slate-500">Data diambil dari tabel <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">ikan</code>.</p>
             </div>
             <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"><?= count($ikanTampil) ?> ditampilkan</span>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[650px] text-left text-sm">
+            <table class="w-full min-w-[700px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                     <tr>
+                        <th class="px-6 py-4 font-semibold">ID</th>
                         <th class="px-6 py-4 font-semibold">Nama produk</th>
                         <th class="px-6 py-4 font-semibold">Kesegaran</th>
                         <th class="px-6 py-4 font-semibold">Stok</th>
@@ -136,11 +163,12 @@ foreach ($daftarIkan as $ikan) {
                 <tbody class="divide-y divide-slate-100">
                     <?php if (count($ikanTampil) === 0): ?>
                     <tr>
-                        <td colspan="4" class="px-6 py-10 text-center text-sm text-slate-500">Tidak ada produk yang cocok dengan filter.</td>
+                        <td colspan="5" class="px-6 py-10 text-center text-sm text-slate-500">Tidak ada produk yang cocok dengan filter.</td>
                     </tr>
                     <?php endif; ?>
                     <?php foreach ($ikanTampil as $ikan): ?>
                     <tr class="hover:bg-slate-50/80">
+                        <td class="px-6 py-4 text-slate-500"><?= $ikan["id"] ?></td>
                         <td class="px-6 py-4 font-medium text-slate-800"><?= htmlspecialchars($ikan["nama"]) ?></td>
                         <td class="px-6 py-4">
                             <?php $kesegaran = statusKesegaran($ikan["kesegaran"]); ?>
@@ -171,7 +199,7 @@ foreach ($daftarIkan as $ikan) {
         </div>
     </section>
     <p class="mt-6 text-center text-xs text-slate-400">LautKita · Marketplace hasil laut Pangandaran</p>
-    <p class="mt-2 text-center text-xs"><a href="program2_kalkulator_pendapatan.php" class="font-semibold text-cyan-700 hover:underline">Berikutnya: Kalkulator pendapatan →</a></p>
 </main>
 </body>
 </html>
+<?php mysqli_close($koneksi); ?>

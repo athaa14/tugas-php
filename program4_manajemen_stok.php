@@ -127,7 +127,7 @@ $adaFilter = $q !== '' || $filter !== 'semua';
 ?>
 <?php renderHead('Manajemen Stok Ikan'); ?>
 <body class="min-h-screen bg-slate-50 text-slate-800">
-<?php renderHeader('stok', 'Program PHP 04'); ?>
+<?php renderHeader('stok', 'Persediaan'); ?>
 <main class="mx-auto max-w-6xl px-6 py-10">
     <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -364,4 +364,4 @@ $adaFilter = $q !== '' || $filter !== 'semua';
         Keterangan: stok kritis adalah produk dengan stok 1–10 kg. Data contoh dapat diubah atau dihapus.
     </p>
 </main>
-<?php renderFooter('Program 4 · CRUD dengan penyimpanan JSON, validasi, dan pagination'); ?>
+<?php renderFooter(); ?>

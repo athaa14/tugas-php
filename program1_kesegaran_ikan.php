@@ -52,7 +52,7 @@ foreach ($daftarIkan as $ikan) {
             <p class="text-xs text-slate-500">Hasil laut langsung dari nelayan</p>
         </div>
         <?php renderNav('kesegaran'); ?>
-        <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Program PHP 01</span>
+        <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Kesegaran produk</span>
     </div>
 </header>
 <main class="mx-auto max-w-6xl px-6 py-10">
@@ -120,7 +120,7 @@ foreach ($daftarIkan as $ikan) {
         <div class="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-5">
             <div>
                 <h2 class="font-semibold text-slate-900">Daftar hasil tangkapan</h2>
-                <p class="mt-1 text-sm text-slate-500">Data contoh untuk simulasi pengelolaan produk.</p>
+                <p class="mt-1 text-sm text-slate-500">Ketersediaan produk hasil laut.</p>
             </div>
             <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"><?= count($ikanTampil) ?> ditampilkan</span>
         </div>

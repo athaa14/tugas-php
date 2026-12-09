@@ -1,6 +1,5 @@
 <?php
-// PROGRAM 1: If-Else If-Else dan Foreach
-// Filter menggunakan method GET.
+
 $daftarIkan = [
     ["nama" => "Ikan Tuna", "kesegaran" => 1, "stok" => 35],
     ["nama" => "Ikan Kakap", "kesegaran" => 2, "stok" => 0],
@@ -19,11 +18,9 @@ function statusKesegaran($nilai) {
     }
 }
 
-// Ambil nilai filter dari URL (method GET).
 $filterKesegaran = isset($_GET["kesegaran"]) ? $_GET["kesegaran"] : "semua";
 $kataKunci = isset($_GET["q"]) ? trim($_GET["q"]) : "";
 
-// Filter data berdasarkan parameter GET.
 $ikanTampil = [];
 foreach ($daftarIkan as $ikan) {
     $cocokKesegaran = ($filterKesegaran === "semua" || (string) $ikan["kesegaran"] === $filterKesegaran);

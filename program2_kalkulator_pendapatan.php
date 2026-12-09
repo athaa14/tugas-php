@@ -2,6 +2,7 @@
 // PROGRAM 2: Operator aritmatika, If-Else If-Else,
 // fungsi tanpa parameter dan tanpa return value.
 // Form input menggunakan method POST.
+require_once __DIR__ . '/inc/layout.php';
 
 function hitungPendapatanNelayan() {
     // Ambil data dari form POST (jika ada), jika tidak pakai nilai default.
@@ -53,11 +54,7 @@ function hitungPendapatanNelayan() {
             <p class="text-xl font-bold tracking-tight text-slate-900">Laut<span class="text-cyan-700">Kita</span></p>
             <p class="text-xs text-slate-500">Hasil laut langsung dari nelayan</p>
         </div>
-        <nav class="order-3 flex w-full flex-wrap gap-1 rounded-full bg-slate-100 p-1 sm:order-none sm:w-auto" aria-label="Navigasi halaman">
-            <a href="program1_kesegaran_ikan.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Kesegaran Ikan</a>
-            <a href="program2_kalkulator_pendapatan.php" aria-current="page" class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-cyan-800 shadow-sm">Pendapatan</a>
-            <a href="program3_simulasi_transaksi.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Simulasi Transaksi</a>
-        </nav>
+        <?php renderNav('pendapatan'); ?>
         <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Program PHP 02</span>
     </div>
 </header>

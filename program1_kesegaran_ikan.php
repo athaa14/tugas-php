@@ -1,6 +1,8 @@
 <?php
 // PROGRAM 1: If-Else If-Else dan Foreach
 // Filter menggunakan method GET.
+require_once __DIR__ . '/inc/layout.php';
+
 $daftarIkan = [
     ["nama" => "Ikan Tuna", "kesegaran" => 1, "stok" => 35],
     ["nama" => "Ikan Kakap", "kesegaran" => 2, "stok" => 0],
@@ -49,11 +51,7 @@ foreach ($daftarIkan as $ikan) {
             <p class="text-xl font-bold tracking-tight text-slate-900">Laut<span class="text-cyan-700">Kita</span></p>
             <p class="text-xs text-slate-500">Hasil laut langsung dari nelayan</p>
         </div>
-        <nav class="order-3 flex w-full flex-wrap gap-1 rounded-full bg-slate-100 p-1 sm:order-none sm:w-auto" aria-label="Navigasi halaman">
-            <a href="program1_kesegaran_ikan.php" aria-current="page" class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-cyan-800 shadow-sm">Kesegaran Ikan</a>
-            <a href="program2_kalkulator_pendapatan.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Pendapatan</a>
-            <a href="program3_simulasi_transaksi.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Simulasi Transaksi</a>
-        </nav>
+        <?php renderNav('kesegaran'); ?>
         <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Program PHP 01</span>
     </div>
 </header>

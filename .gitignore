@@ -1,0 +1,3 @@
+# Folder data menyimpan file JSON yang dibuat otomatis saat aplikasi berjalan.
+# File ikut dibuat ulang (data contoh) jika belum ada, jadi tidak perlu di-commit.
+data/*.json

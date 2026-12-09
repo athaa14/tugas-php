@@ -1,19 +1,9 @@
 <?php
-// =====================================================================
-// PROGRAM 5: Riwayat Pesanan
-// Menampilkan transaksi yang dibuat dari halaman Simulasi Transaksi.
-// Materi: membaca data JSON, filter tanggal, pencarian, foreach,
-// statistik, session, CSRF, dan method POST untuk menghapus riwayat.
-// =====================================================================
-
 require_once __DIR__ . '/inc/functions.php';
 require_once __DIR__ . '/inc/layout.php';
 
 mulaiSession();
 
-// ---------------------------------------------------------------------
-// PROSES POST (hapus satu pesanan / kosongkan riwayat)
-// ---------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrfValid($_POST['csrf'] ?? null)) {
         setFlash('error', 'Sesi keamanan tidak valid. Silakan ulangi.');
@@ -42,9 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// ---------------------------------------------------------------------
-// FILTER & PAGINASI (GET)
-// ---------------------------------------------------------------------
 $daftarPesanan = muatPesanan();
 $statistik = statistikPesanan($daftarPesanan);
 
@@ -54,7 +41,7 @@ $sampai = trim((string) ($_GET['sampai'] ?? ''));
 $adaFilter = $q !== '' || $dari !== '' || $sampai !== '';
 
 $daftarSaring = filterRiwayat($daftarPesanan, $q, $dari, $sampai);
-$daftarSaring = array_reverse($daftarSaring); // Terbaru tampil lebih dulu.
+$daftarSaring = array_reverse($daftarSaring);
 
 $halaman = isset($_GET['hal']) ? (int) $_GET['hal'] : 1;
 $pager = paginasi($daftarSaring, $halaman, 5);

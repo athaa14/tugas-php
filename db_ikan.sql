@@ -1,6 +1,3 @@
--- Database dan tabel untuk daftar ikan LautKita
--- Host: localhost | User: root | Password: (kosong) | DB: db_ikan
-
 CREATE DATABASE IF NOT EXISTS db_ikan;
 USE db_ikan;
 
@@ -13,7 +10,6 @@ CREATE TABLE ikan (
     stok INT NOT NULL DEFAULT 0
 );
 
--- Isi record (minimal 7 data)
 INSERT INTO ikan (nama, kesegaran, stok) VALUES
 ('Ikan Tuna', 1, 35),
 ('Ikan Kakap', 2, 0),

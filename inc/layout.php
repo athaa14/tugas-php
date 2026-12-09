@@ -1,10 +1,4 @@
 <?php
-// =====================================================================
-// inc/layout.php
-// Bagian tampilan yang dipakai bersama oleh semua halaman:
-// <head>, header + navigasi, flash message, dan footer.
-// =====================================================================
-
 require_once __DIR__ . '/functions.php';
 
 function renderHead(string $judul, string $tambahanHead = ''): void

@@ -1,5 +1,4 @@
 <?php
-// Koneksi database
 $host = "localhost";
 $user = "root";
 $pass = "";
@@ -23,7 +22,6 @@ function statusKesegaran($nilai) {
 $filterKesegaran = isset($_GET["kesegaran"]) ? $_GET["kesegaran"] : "semua";
 $kataKunci = isset($_GET["q"]) ? trim($_GET["q"]) : "";
 
-// Ambil data dari database (dengan filter)
 $sql = "SELECT id, nama, kesegaran, stok FROM ikan WHERE 1=1";
 $params = [];
 $types = "";
@@ -58,7 +56,6 @@ while ($row = mysqli_fetch_assoc($result)) {
     $ikanTampil[] = $row;
 }
 
-// Data ringkasan (dari seluruh tabel)
 $ringkasan = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah_produk, COALESCE(SUM(stok),0) AS total_stok, SUM(CASE WHEN stok > 0 THEN 1 ELSE 0 END) AS produk_tersedia FROM ikan");
 $ringkasanData = mysqli_fetch_assoc($ringkasan);
 $jumlahProduk = (int) $ringkasanData["jumlah_produk"];

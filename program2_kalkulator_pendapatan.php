@@ -1,7 +1,4 @@
 <?php
-// PROGRAM 2: Operator aritmatika, If-Else If-Else,
-// fungsi tanpa parameter dan tanpa return value.
-// Form input menggunakan method POST.
 require_once __DIR__ . '/inc/layout.php';
 
 function hitungPendapatanNelayan() {

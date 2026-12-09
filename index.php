@@ -1,9 +1,4 @@
 <?php
-// =====================================================================
-// HALAMAN UTAMA (BERANDA)
-// Beranda marketplace hasil laut.
-// =====================================================================
-
 require_once __DIR__ . '/inc/functions.php';
 require_once __DIR__ . '/inc/layout.php';
 

@@ -2,6 +2,7 @@
 // PROGRAM 3: Aritmatika, if-elseif-else, foreach, array,
 // function berparameter, return value, parameter default,
 // serta function yang memanggil function lain.
+// Menggunakan GET (pilih pengiriman) dan POST (input jumlah pesanan).
 
 $produkIkan = [
     ["nama" => "Ikan Tuna", "harga" => 45000, "stok" => 40],
@@ -44,13 +45,46 @@ function hitungTotalPembelian($keranjang, $ongkir = 15000) {
     ];
 }
 
-$keranjang = [
-    ["nama" => "Ikan Tuna", "harga" => 45000, "jumlah" => 5],
-    ["nama" => "Udang Vaname", "harga" => 52000, "jumlah" => 3],
-    ["nama" => "Cumi-cumi", "harga" => 40000, "jumlah" => 2]
-];
+// GET: menentukan opsi pengiriman lewat URL (?pengiriman=reguler|ekspres).
+$pengiriman = isset($_GET["pengiriman"]) ? $_GET["pengiriman"] : "reguler";
+if ($pengiriman === "ekspres") {
+    $ongkirDipilih = 30000;
+} else {
+    $pengiriman = "reguler";
+    $ongkirDipilih = 15000;
+}
 
-$hasil = hitungTotalPembelian($keranjang); // ongkir memakai nilai default
+// Default jumlah pesanan (kg) untuk tiap produk.
+$jumlahPesanan = [5, 0, 3, 2]; // Tuna, Kakap, Udang, Cumi
+$pesanSukses = false;
+
+// POST: ambil jumlah pesanan dari form.
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $inputJumlah = isset($_POST["jumlah"]) && is_array($_POST["jumlah"]) ? $_POST["jumlah"] : [];
+    $jumlahPesanan = [];
+    foreach ($produkIkan as $index => $produk) {
+        $nilai = isset($inputJumlah[$index]) ? (int) $inputJumlah[$index] : 0;
+        if ($nilai < 0) { $nilai = 0; }
+        if ($nilai > $produk["stok"]) { $nilai = $produk["stok"]; } // batasi ke stok
+        $jumlahPesanan[$index] = $nilai;
+    }
+    $pesanSukses = true;
+}
+
+// Bangun keranjang dari produk yang jumlahnya > 0.
+$keranjang = [];
+foreach ($produkIkan as $index => $produk) {
+    $jumlah = $jumlahPesanan[$index];
+    if ($jumlah > 0) {
+        $keranjang[] = [
+            "nama" => $produk["nama"],
+            "harga" => $produk["harga"],
+            "jumlah" => $jumlah
+        ];
+    }
+}
+
+$hasil = hitungTotalPembelian($keranjang, $ongkirDipilih);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -65,11 +99,16 @@ $hasil = hitungTotalPembelian($keranjang); // ongkir memakai nilai default
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800">
     <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
             <div>
                 <p class="text-xl font-bold tracking-tight text-slate-900">Laut<span class="text-cyan-700">Kita</span></p>
                 <p class="text-xs text-slate-500">Hasil laut langsung dari nelayan</p>
             </div>
+            <nav class="order-3 flex w-full flex-wrap gap-1 rounded-full bg-slate-100 p-1 sm:order-none sm:w-auto" aria-label="Navigasi halaman">
+                <a href="program1_kesegaran_ikan.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Kesegaran Ikan</a>
+                <a href="program2_kalkulator_pendapatan.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Pendapatan</a>
+                <a href="program3_simulasi_transaksi.php" aria-current="page" class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-cyan-800 shadow-sm">Simulasi Transaksi</a>
+            </nav>
             <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Simulasi transaksi</span>
         </div>
     </header>
@@ -79,14 +118,64 @@ $hasil = hitungTotalPembelian($keranjang); // ongkir memakai nilai default
             <div class="mb-7">
                 <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-cyan-700">Keranjang pembeli</p>
                 <h1 class="text-3xl font-bold tracking-tight text-slate-900">Ringkasan pesanan</h1>
-                <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500">Contoh perhitungan pembelian hasil tangkapan nelayan Pangandaran menggunakan data produk sederhana.</p>
+                <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500">Isi jumlah pesanan dan pilih opsi pengiriman untuk menghitung total pembayaran.</p>
+            </div>
+
+            <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-slate-900">Pilih pengiriman</p>
+                <p class="mt-1 text-xs text-slate-500">Pengiriman reguler atau ekspres.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <a href="program3_simulasi_transaksi.php?pengiriman=reguler"
+                       class="rounded-full px-4 py-2 text-xs font-semibold transition <?= $pengiriman === 'reguler' ? 'bg-cyan-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
+                        Reguler (Rp15.000)
+                    </a>
+                    <a href="program3_simulasi_transaksi.php?pengiriman=ekspres"
+                       class="rounded-full px-4 py-2 text-xs font-semibold transition <?= $pengiriman === 'ekspres' ? 'bg-cyan-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
+                        Ekspres (Rp30.000)
+                    </a>
+                </div>
             </div>
 
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-100 px-6 py-4">
-                    <h2 class="font-semibold text-slate-900">Produk yang dipilih</h2>
+                    <h2 class="font-semibold text-slate-900">Form pemesanan</h2>
+                    <p class="mt-1 text-sm text-slate-500">Masukkan jumlah (kg) untuk tiap produk, lalu hitung total.</p>
+                </div>
+                <form method="post" action="program3_simulasi_transaksi.php?pengiriman=<?= htmlspecialchars($pengiriman) ?>">
+                    <div class="divide-y divide-slate-100">
+                        <?php foreach ($produkIkan as $index => $produk): ?>
+                            <div class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <p class="font-semibold text-slate-800"><?= htmlspecialchars($produk["nama"]) ?></p>
+                                    <p class="mt-1 text-sm text-slate-500">Rp <?= number_format($produk["harga"], 0, ',', '.') ?>/kg · Stok <?= $produk["stok"] ?> kg</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label for="jumlah_<?= $index ?>" class="text-xs text-slate-500">Jumlah (kg)</label>
+                                    <input type="number" id="jumlah_<?= $index ?>" name="jumlah[<?= $index ?>]" min="0" max="<?= $produk["stok"] ?>"
+                                        value="<?= (int) $jumlahPesanan[$index] ?>"
+                                        class="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500">
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="flex items-center justify-end gap-4 border-t border-slate-100 bg-slate-50 px-6 py-4">
+                        <button type="submit" class="rounded-lg bg-cyan-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-cyan-800">Hitung total</button>
+                    </div>
+                </form>
+            </div>
+
+            <?php if ($pesanSukses): ?>
+                <div class="mt-4 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800">Pesanan berhasil dihitung.</div>
+            <?php endif; ?>
+
+            <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-100 px-6 py-4">
+                    <h2 class="font-semibold text-slate-900">Produk dalam keranjang</h2>
                 </div>
                 <div class="divide-y divide-slate-100">
+                    <?php if (count($keranjang) === 0): ?>
+                        <div class="px-6 py-8 text-center text-sm text-slate-500">Belum ada produk dipilih. Isi jumlah di form lalu klik "Hitung total".</div>
+                    <?php endif; ?>
                     <?php foreach ($keranjang as $item): ?>
                         <div class="flex items-center justify-between gap-4 px-6 py-5">
                             <div>
@@ -105,19 +194,6 @@ $hasil = hitungTotalPembelian($keranjang); // ongkir memakai nilai default
                     Harga dan jumlah pada halaman ini merupakan data simulasi untuk tugas PHP dasar.
                 </div>
             </div>
-
-            <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
-                <h2 class="font-semibold text-slate-900">Daftar produk tersedia</h2>
-                <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                    <?php foreach ($produkIkan as $produk): ?>
-                        <div class="rounded-xl bg-slate-50 p-4">
-                            <p class="font-medium text-slate-800"><?= htmlspecialchars($produk["nama"]) ?></p>
-                            <p class="mt-1 text-sm text-cyan-800">Rp <?= number_format($produk["harga"], 0, ',', '.') ?>/kg</p>
-                            <p class="mt-1 text-xs text-slate-500">Stok: <?= $produk["stok"] ?> kg</p>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
         </section>
 
         <aside>
@@ -133,7 +209,7 @@ $hasil = hitungTotalPembelian($keranjang); // ongkir memakai nilai default
                         <span class="font-medium text-emerald-700">− Rp <?= number_format($hasil["diskon"], 0, ',', '.') ?></span>
                     </div>
                     <div class="flex justify-between gap-4">
-                        <span class="text-slate-500">Ongkos kirim</span>
+                        <span class="text-slate-500">Ongkos kirim <span class="text-xs text-slate-400">(<?= htmlspecialchars($pengiriman) ?>)</span></span>
                         <span class="font-medium">Rp <?= number_format($hasil["ongkir"], 0, ',', '.') ?></span>
                     </div>
                     <div class="border-t border-dashed border-slate-200 pt-4">
@@ -153,6 +229,7 @@ $hasil = hitungTotalPembelian($keranjang); // ongkir memakai nilai default
                     Simulasi berhasil dihitung
                 </div>
                 <p class="mt-3 text-center text-xs text-slate-400">LautKita · Marketplace hasil laut Pangandaran</p>
+                <p class="mt-2 text-center text-xs"><a href="program2_kalkulator_pendapatan.php" class="font-semibold text-cyan-700 hover:underline">← Sebelumnya: Kalkulator pendapatan</a></p>
             </div>
         </aside>
     </main>

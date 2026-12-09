@@ -31,6 +31,8 @@ CARA MENJALANKAN (XAMPP):
 CATATAN:
 - Ketiga halaman menggunakan Tailwind CSS melalui CDN.
 - Koneksi internet diperlukan saat membuka ketiga halaman agar styling Tailwind dapat dimuat.
+- Navigasi antar halaman tersedia melalui link <a> di header dan tautan di bawah konten,
+  sehingga bisa berpindah dari satu program ke program lain tanpa mengetik alamat URL.
 - Data produk dan transaksi adalah data contoh/simulasi, bukan transaksi sungguhan.
 
 SEBELUM DIKUMPULKAN:

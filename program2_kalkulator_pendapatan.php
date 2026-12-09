@@ -53,7 +53,7 @@ function hitungPendapatanNelayan() {
             <p class="text-xs text-slate-500">Hasil laut langsung dari nelayan</p>
         </div>
         <?php renderNav('pendapatan'); ?>
-        <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Program PHP 02</span>
+        <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Pendapatan melaut</span>
     </div>
 </header>
 <main class="mx-auto max-w-5xl px-6 py-10">

@@ -85,7 +85,7 @@ $produkTersedia = (int) $ringkasanData["produk_tersedia"];
             <a href="program2_kalkulator_pendapatan.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Pendapatan</a>
             <a href="program3_simulasi_transaksi.php" class="rounded-full px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900">Simulasi Transaksi</a>
         </nav>
-        <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Program PHP 01 · MySQL</span>
+        <span class="rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800">Kesegaran produk</span>
     </div>
 </header>
 <main class="mx-auto max-w-6xl px-6 py-10">

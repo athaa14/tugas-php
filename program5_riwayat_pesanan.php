@@ -64,7 +64,7 @@ $pesananBaru = $kodeBaru !== '' ? cariPesanan($daftarPesanan, $kodeBaru) : null;
 ?>
 <?php renderHead('Riwayat Pesanan'); ?>
 <body class="min-h-screen bg-slate-50 text-slate-800">
-<?php renderHeader('riwayat', 'Program PHP 05'); ?>
+<?php renderHeader('riwayat', 'Transaksi'); ?>
 <main class="mx-auto max-w-6xl px-6 py-10">
     <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -262,4 +262,4 @@ $pesananBaru = $kodeBaru !== '' ? cariPesanan($daftarPesanan, $kodeBaru) : null;
 
     <p class="mt-8 text-center text-xs text-slate-400">Riwayat disimpan di folder <code class="rounded bg-slate-100 px-1.5 py-0.5">data/pesanan.json</code>. Maksimal 100 pesanan terakhir.</p>
 </main>
-<?php renderFooter('Program 5 · Riwayat transaksi dan filter tanggal'); ?>
+<?php renderFooter(); ?>

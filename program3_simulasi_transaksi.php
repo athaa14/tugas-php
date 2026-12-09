@@ -216,7 +216,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && count($keranjang) > 0) {
                     <?php endforeach; ?>
                 </div>
                 <div class="bg-slate-50 px-6 py-4 text-xs leading-5 text-slate-500">
-                    Harga dan jumlah pada halaman ini merupakan data simulasi untuk tugas PHP dasar.
+                    Harga dan jumlah produk ditampilkan untuk simulasi transaksi.
                 </div>
             </div>
         </section>

@@ -13,7 +13,6 @@ $produkIkan = [
     ["nama" => "Cumi-cumi", "harga" => 40000, "stok" => 15]
 ];
 
-// Parameter default digunakan jika jumlah tidak dikirimkan.
 function hitungSubtotal($harga, $jumlah = 1) {
     return $harga * $jumlah;
 }
@@ -28,7 +27,6 @@ function hitungDiskon($subtotal) {
     }
 }
 
-// Fungsi ini memanggil fungsi hitungSubtotal() dan hitungDiskon().
 function hitungTotalPembelian($keranjang, $ongkir = 15000) {
     $subtotal = 0;
 
@@ -47,7 +45,6 @@ function hitungTotalPembelian($keranjang, $ongkir = 15000) {
     ];
 }
 
-// GET: menentukan opsi pengiriman lewat URL (?pengiriman=reguler|ekspres).
 $pengiriman = isset($_GET["pengiriman"]) ? $_GET["pengiriman"] : "reguler";
 if ($pengiriman === "ekspres") {
     $ongkirDipilih = 30000;
@@ -56,18 +53,17 @@ if ($pengiriman === "ekspres") {
     $ongkirDipilih = 15000;
 }
 
-// Default jumlah pesanan (kg) untuk tiap produk.
-$jumlahPesanan = [5, 0, 3, 2]; // Tuna, Kakap, Udang, Cumi
+$jumlahPesanan = [5, 0, 3, 2];
 $pesanSukses = false;
 
-// POST: ambil jumlah pesanan dari form.
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $inputJumlah = isset($_POST["jumlah"]) && is_array($_POST["jumlah"]) ? $_POST["jumlah"] : [];
     $jumlahPesanan = [];
     foreach ($produkIkan as $index => $produk) {
         $nilai = isset($inputJumlah[$index]) ? (int) $inputJumlah[$index] : 0;
         if ($nilai < 0) { $nilai = 0; }
-        if ($nilai > $produk["stok"]) { $nilai = $produk["stok"]; } // batasi ke stok
+        if ($nilai > $produk["stok"]) { $nilai = $produk["stok"]; }
         $jumlahPesanan[$index] = $nilai;
     }
     $pesanSukses = true;

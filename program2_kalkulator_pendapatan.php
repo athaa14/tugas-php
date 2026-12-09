@@ -5,12 +5,10 @@
 require_once __DIR__ . '/inc/layout.php';
 
 function hitungPendapatanNelayan() {
-    // Ambil data dari form POST (jika ada), jika tidak pakai nilai default.
     $beratIkan = isset($_POST["berat"]) ? (float) $_POST["berat"] : 45;
     $hargaPerKg = isset($_POST["harga"]) ? (float) $_POST["harga"] : 32000;
     $biayaOperasional = isset($_POST["biaya"]) ? (float) $_POST["biaya"] : 350000;
 
-    // Validasi sederhana input POST.
     if ($_SERVER["REQUEST_METHOD"] === "POST" && ($beratIkan <= 0 || $hargaPerKg <= 0 || $biayaOperasional < 0)) {
         echo '<div class="mt-6 rounded-xl bg-rose-50 p-4 text-sm font-medium text-rose-700">Input tidak valid. Pastikan berat dan harga lebih dari 0, serta biaya tidak bernilai negatif.</div>';
         return;
